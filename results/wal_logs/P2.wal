@@ -1,11 +1,12 @@
-{"lsn": 1, "ts": 1798691254.8421, "tx_id": 100, "record": "VOTE_COMMIT", "state": "READY", "payload": {"ops": {"account_A": 500}}}
-{"lsn": 2, "ts": 1798691254.8744, "tx_id": 100, "record": "GLOBAL_COMMIT", "state": "COMMIT", "payload": {"ops": {"account_A": 500}}}
-{"lsn": 3, "ts": 1798691254.9226, "tx_id": 101, "record": "VOTE_COMMIT", "state": "READY", "payload": {"ops": {"account_A": 200}}}
-{"lsn": 4, "ts": 1798691254.9545, "tx_id": 101, "record": "GLOBAL_ABORT", "state": "ABORT", "payload": {}}
-{"lsn": 5, "ts": 1798691254.9866, "tx_id": 102, "record": "VOTE_COMMIT", "state": "READY", "payload": {"ops": {"order_102": "PAID"}}}
-{"lsn": 6, "ts": 1798691255.0832, "tx_id": 102, "record": "GLOBAL_COMMIT", "state": "COMMIT", "payload": {"ops": {"order_102": "PAID"}}}
-{"lsn": 7, "ts": 1798691255.117, "tx_id": 103, "record": "VOTE_COMMIT", "state": "READY", "payload": {"ops": {"tmp": "drop"}}}
-{"lsn": 8, "ts": 1798691255.2173, "tx_id": 103, "record": "GLOBAL_ABORT", "state": "ABORT", "payload": {}}
-{"lsn": 9, "ts": 1798691255.2496, "tx_id": 104, "record": "VOTE_COMMIT", "state": "READY", "payload": {"ops": {"ledger_104": "OK"}}}
-{"lsn": 10, "ts": 1798691255.346, "tx_id": 104, "record": "GLOBAL_COMMIT", "state": "COMMIT", "payload": {"ops": {"ledger_104": "OK"}}}
-{"lsn": 11, "ts": 1798691255.418, "tx_id": 105, "record": "VOTE_COMMIT", "state": "READY", "payload": {"ops": {"blocked": true}}}
+{"lsn": 1, "ts": 1798725310.8937, "tx_id": 100, "record": "VOTE_COMMIT", "state": "READY", "payload": {"ops": {"account_A": 500}}}
+{"lsn": 2, "ts": 1798725310.9418, "tx_id": 100, "record": "GLOBAL_COMMIT", "state": "COMMIT", "payload": {"ops": {"account_A": 500}}}
+{"lsn": 3, "ts": 1798725310.9774, "tx_id": 101, "record": "VOTE_COMMIT", "state": "READY", "payload": {"ops": {"account_A": 200}}}
+{"lsn": 4, "ts": 1798725310.9874, "tx_id": 101, "record": "GLOBAL_ABORT", "state": "ABORT", "payload": {}}
+{"lsn": 5, "ts": 1798725311.0218, "tx_id": 102, "record": "VOTE_COMMIT", "state": "READY", "payload": {"ops": {"order_102": "PAID"}}}
+{"lsn": 6, "ts": 1798725311.1347, "tx_id": 102, "record": "GLOBAL_COMMIT", "state": "COMMIT", "payload": {"ops": {"order_102": "PAID"}}}
+{"lsn": 7, "ts": 1798725311.1666, "tx_id": 103, "record": "VOTE_COMMIT", "state": "READY", "payload": {"ops": {"tmp": "drop"}}}
+{"lsn": 8, "ts": 1798725311.3165, "tx_id": 103, "record": "GLOBAL_ABORT", "state": "ABORT", "payload": {}}
+{"lsn": 9, "ts": 1798725311.3483, "tx_id": 104, "record": "VOTE_COMMIT", "state": "READY", "payload": {"ops": {"ledger_104": "OK"}}}
+{"lsn": 10, "ts": 1798725311.4283, "tx_id": 104, "record": "GLOBAL_COMMIT", "state": "COMMIT", "payload": {"ops": {"ledger_104": "OK"}}}
+{"lsn": 11, "ts": 1798725311.4647, "tx_id": 105, "record": "VOTE_COMMIT", "state": "READY", "payload": {"ops": {"blocked": true}}}
+{"lsn": 12, "ts": 1798725311.6531, "tx_id": 105, "record": "GLOBAL_ABORT", "state": "ABORT", "payload": {}}

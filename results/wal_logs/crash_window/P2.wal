@@ -1,0 +1,2 @@
+{"lsn": 1, "ts": 1798725311.896, "tx_id": 106, "record": "VOTE_COMMIT", "state": "READY", "payload": {"ops": {"balance": 750}}}
+{"lsn": 2, "ts": 1798725311.928, "tx_id": 106, "record": "GLOBAL_COMMIT", "state": "COMMIT", "payload": {"ops": {"balance": 750}}}

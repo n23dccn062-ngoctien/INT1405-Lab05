@@ -82,6 +82,10 @@ class CoordinatorServer:
         """Thực thi một giao dịch 2PC hoàn chỉnh hoặc tiêm lỗi để kiểm tra recovery."""
         # Phase 1: Ghi START_2PC xuống WAL TRƯỚC khi phát VOTE_REQUEST.
         with self._lock:
+            if not self._alive:
+                raise RuntimeError("Coordinator is offline")
+            if tx_id in self.tx_states:
+                raise ValueError(f"Transaction ID {tx_id} already exists")
             self.tx_ops[tx_id] = ops
             self.tx_states[tx_id] = CoordState.WAIT
             self.wal.append(tx_id, "START_2PC", CoordState.WAIT.value, {"ops": ops})
@@ -134,7 +138,8 @@ class CoordinatorServer:
             with self._lock:
                 self.wal.append(tx_id, "TX_COMPLETE", final_state.value, {"acks": sorted(acks)})
         outcome = "Committed" if all_commit else "Aborted"
-        self.log(f"[SYSTEM] Tx {tx_id} {outcome} Cleanly. (ACKs: {sorted(acks)})")
+        self.log(f"[SYSTEM] Tx {tx_id} {outcome}. ACKs: {sorted(acks)}; "
+                 f"pending: {sorted(set(self.participant_addresses) - set(acks))}")
         return {"tx_id": tx_id, "decision": decision, "votes": votes, "acks": sorted(acks)}
 
     def _multicast_decision(self, tx_id, decision, ops, skip_nodes=()):

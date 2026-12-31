@@ -9,7 +9,7 @@
 [P1] Recv GLOBAL_COMMIT -> Apply & Log -> Reply ACK
 [P2] Recv GLOBAL_COMMIT -> Apply & Log -> Reply ACK
 [P3] Recv GLOBAL_COMMIT -> Apply & Log -> Reply ACK
-[SYSTEM] Tx 100 Committed Cleanly. (ACKs: ['P1', 'P2', 'P3'])
+[SYSTEM] Tx 100 Committed. ACKs: ['P1', 'P2', 'P3']; pending: []
 
 2. Participant VOTE_ABORT Fault Injection (Tx 101)
 [COORD] Tx 101 Started -> Log START_2PC
@@ -22,7 +22,7 @@
 [P1] Recv GLOBAL_ABORT -> Rollback -> Reply ACK
 [P2] Recv GLOBAL_ABORT -> Rollback -> Reply ACK
 [P3] Recv GLOBAL_ABORT -> Rollback -> Reply ACK
-[SYSTEM] Tx 101 Aborted Cleanly. (ACKs: ['P1', 'P2', 'P3'])
+[SYSTEM] Tx 101 Aborted. ACKs: ['P1', 'P2', 'P3']; pending: []
 
 3. Participant Crash in READY & Reboot WAL Recovery (Tx 102)
 [COORD] Tx 102 Started -> Log START_2PC
@@ -35,7 +35,7 @@
 [P1] Recv GLOBAL_COMMIT -> Apply & Log -> Reply ACK
 [COORD] Skipping P2 in Phase 2 (simulating participant crash)
 [P3] Recv GLOBAL_COMMIT -> Apply & Log -> Reply ACK
-[SYSTEM] Tx 102 Committed Cleanly. (ACKs: ['P1', 'P3'])
+[SYSTEM] Tx 102 Committed. ACKs: ['P1', 'P3']; pending: ['P2']
 [SYSTEM] P2 crashed while in READY before receiving GLOBAL_COMMIT.
 [P2] RECOVERY Tx 102: Found VOTE_COMMIT (READY) in WAL -> Querying Coordinator...
 [P2] RECOVERY Tx 102: Coordinator/Peer decided GLOBAL_COMMIT -> Committed!
@@ -76,8 +76,37 @@
 [P1] RECOVERY Tx 105: BLOCKED! Coordinator unreachable & peers still READY.
 [SYSTEM] P1 recovery result for Tx 105: BLOCKED (classic 2PC blocking limit!)
 
+6. Release blocked transaction and replay its decision
+[P3] RECOVERY Tx 105: Found VOTE_COMMIT (READY) in WAL -> Querying Coordinator...
+[P3] RECOVERY Tx 105: BLOCKED! Coordinator unreachable & peers still READY.
+[COORD] RECOVERY Tx 105: Found START_2PC without decision -> Defaulting to GLOBAL_ABORT
+[P1] Recv GLOBAL_ABORT -> Rollback -> Reply ACK
+[P2] Recv GLOBAL_ABORT -> Rollback -> Reply ACK
+[P3] Recv GLOBAL_ABORT -> Rollback -> Reply ACK
+[P1] Recv GLOBAL_ABORT -> Rollback -> Reply ACK
+P1: retry=ACK, late vote=VOTE_ABORT, WAL records=2
+[P2] Recv GLOBAL_ABORT -> Rollback -> Reply ACK
+P2: retry=ACK, late vote=VOTE_ABORT, WAL records=2
+[P3] Recv GLOBAL_ABORT -> Rollback -> Reply ACK
+P3: retry=ACK, late vote=VOTE_ABORT, WAL records=2
+
+7. Participant process exits after durable COMMIT and before snapshot
+[COORD] Tx 106 Started -> Log START_2PC
+[COORD] Multicast VOTE_REQUEST
+[P1] Log VOTE_COMMIT -> Reply VOTE_COMMIT
+[P3] Log VOTE_COMMIT -> Reply VOTE_COMMIT
+[COORD] Recv all VOTE_COMMIT -> Log GLOBAL_COMMIT
+[COORD] Multicast GLOBAL_COMMIT
+[COORD] Delivery to P2 failed (will recover via WAL on reboot)
+[P1] Recv GLOBAL_COMMIT -> Apply & Log -> Reply ACK
+[P3] Recv GLOBAL_COMMIT -> Apply & Log -> Reply ACK
+[SYSTEM] Tx 106 Committed. ACKs: ['P1', 'P3']; pending: ['P2']
+P2 PID=13280 exited 75; WAL=['VOTE_COMMIT', 'GLOBAL_COMMIT']; snapshot absent
+[P2] Recv GLOBAL_COMMIT -> Apply & Log -> Reply ACK
+P2 reboot: balance=750, repeated COMMIT -> ACK, 2 WAL records
+
 --- Saved WAL Files Summary ---
-WAL P1.wal           -> 11 fsynced records
-WAL P2.wal           -> 11 fsynced records
-WAL P3.wal           -> 10 fsynced records
-WAL coordinator.wal  -> 16 fsynced records
+WAL P1.wal           -> 12 fsynced records
+WAL P2.wal           -> 12 fsynced records
+WAL P3.wal           -> 11 fsynced records
+WAL coordinator.wal  -> 18 fsynced records

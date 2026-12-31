@@ -86,8 +86,14 @@ class ParticipantServer:
             mtype = msg.get("type")
             tx_id = msg.get("tx_id")
 
+            state = self.tx_states.get(tx_id, ParticipantState.INIT)
             if mtype == "VOTE_REQUEST":
                 ops = msg.get("ops", {})
+                if state != ParticipantState.INIT:
+                    if state == ParticipantState.READY and ops != self.prepared_data[tx_id]:
+                        return {"type": "ERROR", "reason": "different operations for prepared transaction"}
+                    vote = "VOTE_ABORT" if state == ParticipantState.ABORT else "VOTE_COMMIT"
+                    return {"type": vote, "from": self.node_id, "tx_id": tx_id}
                 if tx_id in self.abort_inject:
                     reason = self.abort_inject.pop(tx_id)
                     self.wal.append(tx_id, "VOTE_ABORT", ParticipantState.ABORT.value, {"reason": reason})
@@ -103,11 +109,17 @@ class ParticipantServer:
                 return {"type": "VOTE_COMMIT", "from": self.node_id, "tx_id": tx_id}
 
             if mtype == "GLOBAL_COMMIT":
-                self._apply_commit(tx_id, msg.get("ops"))
+                if state not in (ParticipantState.READY, ParticipantState.COMMIT):
+                    return {"type": "ERROR", "reason": "commit without a durable YES vote"}
+                if state == ParticipantState.READY and msg.get("ops", self.prepared_data[tx_id]) != self.prepared_data[tx_id]:
+                    return {"type": "ERROR", "reason": "commit differs from prepared operations"}
+                self._apply_commit(tx_id)
                 self.log(f"[{self.node_id}] Recv GLOBAL_COMMIT -> Apply & Log -> Reply ACK")
                 return {"type": "ACK", "from": self.node_id, "tx_id": tx_id, "state": "COMMIT"}
 
             if mtype == "GLOBAL_ABORT":
+                if state == ParticipantState.COMMIT:
+                    return {"type": "ERROR", "reason": "transaction already committed"}
                 self._apply_abort(tx_id)
                 self.log(f"[{self.node_id}] Recv GLOBAL_ABORT -> Rollback -> Reply ACK")
                 return {"type": "ACK", "from": self.node_id, "tx_id": tx_id, "state": "ABORT"}
@@ -118,11 +130,10 @@ class ParticipantServer:
 
             return {"type": "ERROR", "reason": f"unknown message {mtype}"}
 
-    def _apply_commit(self, tx_id, ops=None):
+    def _apply_commit(self, tx_id):
         if self.tx_states.get(tx_id) == ParticipantState.COMMIT:
             return
-        if ops is None:
-            ops = self.prepared_data.get(tx_id, {})
+        ops = self.prepared_data[tx_id]
         self.wal.append(tx_id, "GLOBAL_COMMIT", ParticipantState.COMMIT.value, {"ops": ops})
         self.data.update(ops)
         self._save_data()
@@ -141,27 +152,25 @@ class ParticipantServer:
         self.data = self._load_data()
         self.tx_states = {}
         self.prepared_data = {}
-        tx_map = self.wal.summary_by_tx()
         outcomes = {}
-
-        # Khôi phục trạng thái bộ nhớ từ WAL.
-        for tx_id, entries in tx_map.items():
-            records = [e["record"] for e in entries]
-            ops = {}
-            for e in entries:
-                if "ops" in e.get("payload", {}):
-                    ops = e["payload"]["ops"]
-            if "GLOBAL_COMMIT" in records:
-                self.data.update(ops)
-                self._save_data()
+        # Hai giao dịch có thể chuẩn bị và cam kết theo hai thứ tự khác nhau.
+        # Phát lại theo LSN của từng bản ghi để giữ đúng thứ tự cập nhật dữ liệu.
+        for entry in self.wal.read_all():
+            tx_id, record = entry["tx_id"], entry["record"]
+            if record == "VOTE_COMMIT":
+                self.prepared_data[tx_id] = entry["payload"]["ops"]
+                self.tx_states[tx_id] = ParticipantState.READY
+            elif record == "GLOBAL_COMMIT":
+                self.data.update(entry["payload"]["ops"])
+                self.prepared_data.pop(tx_id, None)
                 self.tx_states[tx_id] = ParticipantState.COMMIT
                 outcomes[tx_id] = "COMMIT"
-            elif "GLOBAL_ABORT" in records or "VOTE_ABORT" in records:
+            elif record in ("VOTE_ABORT", "GLOBAL_ABORT"):
+                self.prepared_data.pop(tx_id, None)
                 self.tx_states[tx_id] = ParticipantState.ABORT
                 outcomes[tx_id] = "ABORT"
-            elif "VOTE_COMMIT" in records:
-                self.prepared_data[tx_id] = ops
-                self.tx_states[tx_id] = ParticipantState.READY
+        if "COMMIT" in outcomes.values():
+            self._save_data()
 
         # Bật lại socket sau khi dựng trạng thái đã chắc chắn.
         self.start()

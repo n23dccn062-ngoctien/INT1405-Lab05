@@ -1,3 +1,4 @@
+from crash_demo import run_crash_window
 import os
 import tempfile
 import unittest
@@ -109,3 +110,33 @@ class TwoPhaseCommitTest(unittest.TestCase):
         self.parts["P1"].crash()
         outcomes = self.parts["P1"].reboot_and_recover(None, {"P2": self.parts["P2"].address})
         self.assertEqual(outcomes[8], "BLOCKED")
+
+    def test_replayed_messages_preserve_final_decision(self):
+        for tx_id, decision in [(21, "GLOBAL_COMMIT"), (22, "GLOBAL_ABORT")]:
+            if decision == "GLOBAL_ABORT":
+                self.parts["P1"].inject_abort(tx_id)
+            self.coord.execute_transaction(tx_id, {"k": tx_id})
+            with self.assertRaises(ValueError):
+                self.coord.execute_transaction(tx_id, {"k": 999})
+            p = self.parts["P2"]
+            opposite = "GLOBAL_ABORT" if decision == "GLOBAL_COMMIT" else "GLOBAL_COMMIT"
+            before = p.wal.records_for(tx_id)
+            for message, expected in [(decision, "ACK"), (opposite, "ERROR"),
+                                      ("VOTE_REQUEST", "VOTE_COMMIT" if tx_id == 21 else "VOTE_ABORT")]:
+                reply = send_rpc(p.address, {"type": message, "tx_id": tx_id, "ops": {"k": tx_id}})
+                self.assertEqual(reply["type"], expected)
+            self.assertEqual(p.wal.records_for(tx_id), before)
+        self.assertEqual(p.data["k"], 21)
+
+    def test_recovery_follows_commit_order(self):
+        p = self.parts["P1"]
+        for tx in (31, 32):
+            send_rpc(p.address, {"type": "VOTE_REQUEST", "tx_id": tx, "ops": {"key": tx}})
+        for tx in (32, 31):
+            send_rpc(p.address, {"type": "GLOBAL_COMMIT", "tx_id": tx})
+        p.crash()
+        p.reboot_and_recover(self.coord.address)
+        self.assertEqual(p.data["key"], 31)
+
+    def test_exit_after_commit_wal_before_snapshot(self):
+        run_crash_window(os.path.join(self.dir, "window"), lambda _: None)

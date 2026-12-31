@@ -1,13 +1,16 @@
 test_classic_2pc_blocking_hazard (test_lab05.TwoPhaseCommitTest.test_classic_2pc_blocking_hazard) ... ok
 test_coordinator_crash_in_commit_retransmits (test_lab05.TwoPhaseCommitTest.test_coordinator_crash_in_commit_retransmits) ... ok
 test_coordinator_crash_in_wait_defaults_to_abort (test_lab05.TwoPhaseCommitTest.test_coordinator_crash_in_wait_defaults_to_abort) ... ok
+test_exit_after_commit_wal_before_snapshot (test_lab05.TwoPhaseCommitTest.test_exit_after_commit_wal_before_snapshot) ... ok
 test_normal_commit_and_durable_state (test_lab05.TwoPhaseCommitTest.test_normal_commit_and_durable_state) ... ok
 test_participant_ready_crash_recovers_from_coordinator (test_lab05.TwoPhaseCommitTest.test_participant_ready_crash_recovers_from_coordinator) ... ok
 test_participant_timeout_in_phase1_aborts (test_lab05.TwoPhaseCommitTest.test_participant_timeout_in_phase1_aborts) ... ok
 test_participant_vote_abort_rolls_back (test_lab05.TwoPhaseCommitTest.test_participant_vote_abort_rolls_back) ... ok
+test_recovery_follows_commit_order (test_lab05.TwoPhaseCommitTest.test_recovery_follows_commit_order) ... ok
+test_replayed_messages_preserve_final_decision (test_lab05.TwoPhaseCommitTest.test_replayed_messages_preserve_final_decision) ... ok
 test_wal_written_before_network_send (test_lab05.TwoPhaseCommitTest.test_wal_written_before_network_send) ... ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 2.154s
+Ran 11 tests in 3.076s
 
 OK
