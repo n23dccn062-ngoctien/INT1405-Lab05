@@ -1,0 +1,83 @@
+1. Normal 2PC Commit (Tx 100)
+[COORD] Tx 100 Started -> Log START_2PC
+[COORD] Multicast VOTE_REQUEST
+[P1] Log VOTE_COMMIT -> Reply VOTE_COMMIT
+[P2] Log VOTE_COMMIT -> Reply VOTE_COMMIT
+[P3] Log VOTE_COMMIT -> Reply VOTE_COMMIT
+[COORD] Recv all VOTE_COMMIT -> Log GLOBAL_COMMIT
+[COORD] Multicast GLOBAL_COMMIT
+[P1] Recv GLOBAL_COMMIT -> Apply & Log -> Reply ACK
+[P2] Recv GLOBAL_COMMIT -> Apply & Log -> Reply ACK
+[P3] Recv GLOBAL_COMMIT -> Apply & Log -> Reply ACK
+[SYSTEM] Tx 100 Committed Cleanly. (ACKs: ['P1', 'P2', 'P3'])
+
+2. Participant VOTE_ABORT Fault Injection (Tx 101)
+[COORD] Tx 101 Started -> Log START_2PC
+[COORD] Multicast VOTE_REQUEST
+[P1] Log VOTE_COMMIT -> Reply VOTE_COMMIT
+[P2] Log VOTE_COMMIT -> Reply VOTE_COMMIT
+[P3] Lock Conflict! -> Log VOTE_ABORT -> Reply VOTE_ABORT
+[COORD] Recv VOTE_ABORT/TIMEOUT from P3 -> Log GLOBAL_ABORT
+[COORD] Multicast GLOBAL_ABORT
+[P1] Recv GLOBAL_ABORT -> Rollback -> Reply ACK
+[P2] Recv GLOBAL_ABORT -> Rollback -> Reply ACK
+[P3] Recv GLOBAL_ABORT -> Rollback -> Reply ACK
+[SYSTEM] Tx 101 Aborted Cleanly. (ACKs: ['P1', 'P2', 'P3'])
+
+3. Participant Crash in READY & Reboot WAL Recovery (Tx 102)
+[COORD] Tx 102 Started -> Log START_2PC
+[COORD] Multicast VOTE_REQUEST
+[P1] Log VOTE_COMMIT -> Reply VOTE_COMMIT
+[P2] Log VOTE_COMMIT -> Reply VOTE_COMMIT
+[P3] Log VOTE_COMMIT -> Reply VOTE_COMMIT
+[COORD] Recv all VOTE_COMMIT -> Log GLOBAL_COMMIT
+[COORD] Multicast GLOBAL_COMMIT
+[P1] Recv GLOBAL_COMMIT -> Apply & Log -> Reply ACK
+[COORD] Skipping P2 in Phase 2 (simulating participant crash)
+[P3] Recv GLOBAL_COMMIT -> Apply & Log -> Reply ACK
+[SYSTEM] Tx 102 Committed Cleanly. (ACKs: ['P1', 'P3'])
+[SYSTEM] P2 crashed while in READY before receiving GLOBAL_COMMIT.
+[P2] RECOVERY Tx 102: Found VOTE_COMMIT (READY) in WAL -> Querying Coordinator...
+[P2] RECOVERY Tx 102: Coordinator/Peer decided GLOBAL_COMMIT -> Committed!
+
+4. Coordinator Crash in WAIT (Tx 103) & in COMMIT (Tx 104) + Reboot Recovery
+[COORD] Tx 103 Started -> Log START_2PC
+[COORD] Multicast VOTE_REQUEST
+[P1] Log VOTE_COMMIT -> Reply VOTE_COMMIT
+[P2] Log VOTE_COMMIT -> Reply VOTE_COMMIT
+[P3] Log VOTE_COMMIT -> Reply VOTE_COMMIT
+[COORD] CRASH injected in WAIT state (Tx 103, no decision logged)!
+[COORD] RECOVERY Tx 102: Found GLOBAL_COMMIT in WAL -> Re-transmitting GLOBAL_COMMIT
+[P1] Recv GLOBAL_COMMIT -> Apply & Log -> Reply ACK
+[P2] Recv GLOBAL_COMMIT -> Apply & Log -> Reply ACK
+[P3] Recv GLOBAL_COMMIT -> Apply & Log -> Reply ACK
+[COORD] RECOVERY Tx 103: Found START_2PC without decision -> Defaulting to GLOBAL_ABORT
+[P1] Recv GLOBAL_ABORT -> Rollback -> Reply ACK
+[P2] Recv GLOBAL_ABORT -> Rollback -> Reply ACK
+[P3] Recv GLOBAL_ABORT -> Rollback -> Reply ACK
+[COORD] Tx 104 Started -> Log START_2PC
+[COORD] Multicast VOTE_REQUEST
+[P1] Log VOTE_COMMIT -> Reply VOTE_COMMIT
+[P2] Log VOTE_COMMIT -> Reply VOTE_COMMIT
+[P3] Log VOTE_COMMIT -> Reply VOTE_COMMIT
+[COORD] Recv all VOTE_COMMIT -> Log GLOBAL_COMMIT
+[COORD] CRASH injected after logging GLOBAL_COMMIT (Tx 104, before multicast)!
+[COORD] RECOVERY Tx 104: Found GLOBAL_COMMIT in WAL -> Re-transmitting GLOBAL_COMMIT
+[P1] Recv GLOBAL_COMMIT -> Apply & Log -> Reply ACK
+[P2] Recv GLOBAL_COMMIT -> Apply & Log -> Reply ACK
+[P3] Recv GLOBAL_COMMIT -> Apply & Log -> Reply ACK
+
+5. 2PC Blocking Flaw Demonstration (Tx 105: Coordinator + P3 Crash Simultaneously)
+[P1] Log VOTE_COMMIT -> Reply VOTE_COMMIT
+[P2] Log VOTE_COMMIT -> Reply VOTE_COMMIT
+[P3] Log VOTE_COMMIT -> Reply VOTE_COMMIT
+[SYSTEM] Both COORD and P3 crashed while P1, P2 are in READY!
+[P1] RECOVERY Tx 105: Found VOTE_COMMIT (READY) in WAL -> Querying Coordinator...
+[P1] RECOVERY Tx 105: BLOCKED! Coordinator unreachable & peers still READY.
+[SYSTEM] P1 recovery result for Tx 105: BLOCKED (classic 2PC blocking limit!)
+
+--- Saved WAL Files Summary ---
+WAL P1.wal           -> 11 fsynced records
+WAL P2.wal           -> 11 fsynced records
+WAL P3.wal           -> 10 fsynced records
+WAL coordinator.wal  -> 16 fsynced records

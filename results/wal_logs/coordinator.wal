@@ -1,0 +1,16 @@
+{"lsn": 1, "ts": 1798691254.8307, "tx_id": 100, "record": "START_2PC", "state": "WAIT", "payload": {"ops": {"account_A": 500}}}
+{"lsn": 2, "ts": 1798691254.8582, "tx_id": 100, "record": "GLOBAL_COMMIT", "state": "COMMIT", "payload": {"votes": {"P1": "VOTE_COMMIT", "P2": "VOTE_COMMIT", "P3": "VOTE_COMMIT"}, "ops": {"account_A": 500}}}
+{"lsn": 3, "ts": 1798691254.891, "tx_id": 100, "record": "TX_COMPLETE", "state": "COMMIT", "payload": {"acks": ["P1", "P2", "P3"]}}
+{"lsn": 4, "ts": 1798691254.891, "tx_id": 101, "record": "START_2PC", "state": "WAIT", "payload": {"ops": {"account_A": 200}}}
+{"lsn": 5, "ts": 1798691254.9384, "tx_id": 101, "record": "GLOBAL_ABORT", "state": "ABORT", "payload": {"votes": {"P1": "VOTE_COMMIT", "P2": "VOTE_COMMIT", "P3": "VOTE_ABORT"}, "ops": {"account_A": 200}}}
+{"lsn": 6, "ts": 1798691254.9545, "tx_id": 101, "record": "TX_COMPLETE", "state": "ABORT", "payload": {"acks": ["P1", "P2", "P3"]}}
+{"lsn": 7, "ts": 1798691254.9545, "tx_id": 102, "record": "START_2PC", "state": "WAIT", "payload": {"ops": {"order_102": "PAID"}}}
+{"lsn": 8, "ts": 1798691255.0029, "tx_id": 102, "record": "GLOBAL_COMMIT", "state": "COMMIT", "payload": {"votes": {"P1": "VOTE_COMMIT", "P2": "VOTE_COMMIT", "P3": "VOTE_COMMIT"}, "ops": {"order_102": "PAID"}}}
+{"lsn": 9, "ts": 1798691255.0832, "tx_id": 103, "record": "START_2PC", "state": "WAIT", "payload": {"ops": {"tmp": "drop"}}}
+{"lsn": 10, "ts": 1798691255.2013, "tx_id": 102, "record": "TX_COMPLETE", "state": "COMMIT", "payload": {"acks": ["P1", "P2", "P3"]}}
+{"lsn": 11, "ts": 1798691255.2013, "tx_id": 103, "record": "GLOBAL_ABORT", "state": "ABORT", "payload": {"reason": "coordinator_wait_crash"}}
+{"lsn": 12, "ts": 1798691255.2173, "tx_id": 103, "record": "TX_COMPLETE", "state": "ABORT", "payload": {"acks": ["P1", "P2", "P3"]}}
+{"lsn": 13, "ts": 1798691255.2173, "tx_id": 104, "record": "START_2PC", "state": "WAIT", "payload": {"ops": {"ledger_104": "OK"}}}
+{"lsn": 14, "ts": 1798691255.2656, "tx_id": 104, "record": "GLOBAL_COMMIT", "state": "COMMIT", "payload": {"votes": {"P1": "VOTE_COMMIT", "P2": "VOTE_COMMIT", "P3": "VOTE_COMMIT"}, "ops": {"ledger_104": "OK"}}}
+{"lsn": 15, "ts": 1798691255.386, "tx_id": 104, "record": "TX_COMPLETE", "state": "COMMIT", "payload": {"acks": ["P1", "P2", "P3"]}}
+{"lsn": 16, "ts": 1798691255.434, "tx_id": 105, "record": "START_2PC", "state": "WAIT", "payload": {"ops": {"blocked": true}}}
