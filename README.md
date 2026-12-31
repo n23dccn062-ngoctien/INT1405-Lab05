@@ -14,6 +14,7 @@
 | Email trường | n23dccn062@student.ptithcm.edu.vn |
 
 - **[Báo cáo Thiết kế Kiến trúc 2 trang (PDF)](Design_Report_Lab05.pdf)**
+- **[Bài làm câu hỏi cuối Lecture 05 (PDF)](Cau_hoi_lecture05.pdf)**
 
 ## 2. Mô tả bài tập
 
@@ -123,6 +124,7 @@ INT1405-Lab05/
 │   └── wal_logs/                # coordinator.wal, P1.wal, P2.wal, P3.wal và *_data.json
 ├── screenshots/                 # 4 ảnh chụp màn hình nền đen chữ trắng
 ├── Design_Report_Lab05.pdf      # Báo cáo thiết kế kiến trúc 2 trang (A4, trắng đen)
+├── Cau_hoi_lecture05.pdf        # Bài làm câu hỏi cuối Lecture 05
 ├── .github/workflows/macos.yml
 └── README.md
 ```
